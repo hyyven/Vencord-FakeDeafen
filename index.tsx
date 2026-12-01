@@ -149,8 +149,17 @@ export default definePlugin({
                 match: /children:\[(?=[^}]*accountContainerRef)/,
                 replace: "children:[$self.fd_button(arguments[0]),"
             }
+        },
+        {
+            // keep fake deafen icons client side by preventing the overwrite of selfMute/selfDeaf flags by MediaEngineStore
+            find: "isSelfMutedTemporarily(),selfDeaf:",
+            replacement: {
+                match: /(\i)\.merge\(\{selfMute:\i,selfDeaf:\i\}\)/,
+                replace: "($self.isEnabled()?$1:$&)"
+            }
         }
     ],
 
+    isEnabled: () => enabled,
     fd_button: ErrorBoundary.wrap(fd_button, { noop: true }),
 });
